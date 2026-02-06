@@ -1,0 +1,56 @@
+# Memory-Efficient GRPO with LoRA
+# ================================
+# Uses PEFT/LoRA to train larger models on limited GPU memory.
+#
+# Usage:
+#   python scripts/train.py --config config/experiments/lora_efficient.yaml
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+dtype: bfloat16
+
+# --- PEFT / LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - v_proj
+
+# --- Dataset ---
+dataset_name: AI-MO/NuminaMath-TIR
+dataset_train_split: train
+dataset_test_split: test
+
+# --- Reward functions ---
+reward_funcs:
+  - accuracy_reward
+  - think_format_reward
+
+# --- GRPO-specific ---
+num_generations: 8
+max_completion_length: 512
+temperature: 1.0
+
+# --- Training hyperparameters ---
+output_dir: output/grpo-lora
+learning_rate: 1e-5
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 1
+logging_steps: 10
+save_steps: 500
+gradient_checkpointing: true
+bf16: true
+
+# --- Loss configuration ---
+loss_type: dapo
+beta: 0.0
+epsilon: 0.2
+num_iterations: 1
+scale_rewards: group
+
+# --- Logging ---
+log_completions: false
+report_to: none

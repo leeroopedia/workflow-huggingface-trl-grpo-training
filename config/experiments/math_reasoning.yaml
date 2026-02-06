@@ -1,0 +1,52 @@
+# Math Reasoning GRPO Training
+# ============================
+# Optimized for mathematical reasoning tasks with think-format rewards.
+# Uses reasoning accuracy reward and format reward together.
+#
+# Usage:
+#   python scripts/train.py --config config/experiments/math_reasoning.yaml
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+dtype: bfloat16
+
+# --- Dataset ---
+dataset_name: AI-MO/NuminaMath-TIR
+dataset_train_split: train
+dataset_test_split: test
+
+# --- Reward functions ---
+reward_funcs:
+  - reasoning_accuracy_reward
+  - think_format_reward
+  - get_soft_overlong_punishment
+
+# --- GRPO-specific ---
+num_generations: 16
+max_completion_length: 1280
+temperature: 1.0
+
+# --- Training hyperparameters ---
+output_dir: output/grpo-math-reasoning
+learning_rate: 5e-7
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1
+logging_steps: 5
+save_steps: 200
+gradient_checkpointing: true
+bf16: true
+
+# --- Loss configuration ---
+loss_type: dapo
+beta: 0.001
+epsilon: 0.2
+epsilon_high: 0.28
+num_iterations: 1
+mask_truncated_completions: true
+scale_rewards: group
+
+# --- Logging ---
+log_completions: true
+num_completions_to_print: 4
+report_to: none
